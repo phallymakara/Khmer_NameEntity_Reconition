@@ -5,16 +5,13 @@ FROM node:20-alpine AS build
 WORKDIR /app
 
 # 2. Accept build-time arguments
-# These must match the names in your docker-compose 'args' section
 ARG VITE_API_URL
 
 # 3. Copy package files and install dependencies
-# Using 'npm ci' ensures a clean, reproducible install from package-lock.json
 COPY package.json package-lock.json* ./
 RUN npm ci
 
 # 4. Copy the rest of the source code
-# Ensure you have a .dockerignore to skip node_modules and dist
 COPY . .
 
 # 5. Set Environment Variable for the build process
@@ -29,7 +26,6 @@ RUN npm run build
 FROM nginx:alpine
 
 # 7. Copy built static files from the build stage
-# Vite outputs to 'dist/' by default
 COPY --from=build /app/dist /usr/share/nginx/html
 
 # 8. Copy your custom nginx config
